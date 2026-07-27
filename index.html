@@ -1,0 +1,975 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="theme-color" content="#f7f2ea" />
+  <title>Дом в порядке</title>
+  <style>
+    :root {
+      --bg: #f7f2ea;
+      --card: rgba(255, 255, 255, 0.9);
+      --text: #28352f;
+      --muted: #728078;
+      --accent: #6d8b74;
+      --accent-dark: #4d6955;
+      --accent-soft: #dce8de;
+      --warm: #d89b63;
+      --danger: #b65f5f;
+      --line: #e8e3db;
+      --shadow: 0 12px 35px rgba(64, 78, 68, 0.10);
+      --radius: 22px;
+    }
+
+    * { box-sizing: border-box; }
+
+    body {
+      margin: 0;
+      font-family: Inter, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+      background:
+        radial-gradient(circle at top left, rgba(216,155,99,.13), transparent 28%),
+        radial-gradient(circle at top right, rgba(109,139,116,.16), transparent 30%),
+        var(--bg);
+      color: var(--text);
+      min-height: 100vh;
+    }
+
+    button, input, select, textarea { font: inherit; }
+    button { cursor: pointer; }
+
+    .app {
+      width: min(100%, 520px);
+      margin: 0 auto;
+      padding: 18px 16px 100px;
+    }
+
+    .topbar {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 18px;
+    }
+
+    .brand small {
+      display: block;
+      color: var(--muted);
+      margin-bottom: 3px;
+    }
+
+    .brand h1 {
+      font-size: 28px;
+      margin: 0;
+      letter-spacing: -0.7px;
+    }
+
+    .date-badge {
+      background: var(--card);
+      border: 1px solid rgba(255,255,255,.8);
+      box-shadow: var(--shadow);
+      padding: 9px 12px;
+      border-radius: 16px;
+      font-size: 13px;
+      color: var(--muted);
+      text-align: center;
+      min-width: 78px;
+    }
+
+    .hero {
+      background: linear-gradient(135deg, #6d8b74, #4d6955);
+      color: white;
+      border-radius: 28px;
+      padding: 22px;
+      box-shadow: 0 18px 40px rgba(77,105,85,.22);
+      position: relative;
+      overflow: hidden;
+      margin-bottom: 16px;
+    }
+
+    .hero::after {
+      content: "⌂";
+      position: absolute;
+      right: 18px;
+      top: 8px;
+      font-size: 95px;
+      opacity: .10;
+    }
+
+    .hero h2 {
+      margin: 0 0 7px;
+      font-size: 22px;
+    }
+
+    .hero p {
+      margin: 0;
+      color: rgba(255,255,255,.82);
+      max-width: 75%;
+      line-height: 1.4;
+    }
+
+    .progress-wrap { margin-top: 20px; }
+
+    .progress-row {
+      display: flex;
+      justify-content: space-between;
+      font-size: 13px;
+      margin-bottom: 7px;
+    }
+
+    .progress {
+      height: 10px;
+      border-radius: 999px;
+      overflow: hidden;
+      background: rgba(255,255,255,.22);
+    }
+
+    .progress > span {
+      display: block;
+      height: 100%;
+      width: 0;
+      background: white;
+      border-radius: inherit;
+      transition: width .3s ease;
+    }
+
+    .grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 12px;
+      margin-bottom: 18px;
+    }
+
+    .metric {
+      background: var(--card);
+      border: 1px solid rgba(255,255,255,.9);
+      border-radius: var(--radius);
+      padding: 16px;
+      box-shadow: var(--shadow);
+    }
+
+    .metric .icon {
+      width: 38px;
+      height: 38px;
+      border-radius: 14px;
+      display: grid;
+      place-items: center;
+      background: var(--accent-soft);
+      margin-bottom: 14px;
+      font-size: 19px;
+    }
+
+    .metric strong {
+      font-size: 25px;
+      display: block;
+      margin-bottom: 2px;
+    }
+
+    .metric span {
+      color: var(--muted);
+      font-size: 13px;
+    }
+
+    .section {
+      margin-top: 20px;
+    }
+
+    .section-title {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 11px;
+    }
+
+    .section-title h3 {
+      margin: 0;
+      font-size: 18px;
+    }
+
+    .link-btn {
+      border: 0;
+      background: transparent;
+      color: var(--accent-dark);
+      font-weight: 700;
+      padding: 5px;
+    }
+
+    .list {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .empty {
+      background: var(--card);
+      border: 1px dashed #cfd7d1;
+      color: var(--muted);
+      padding: 24px 16px;
+      border-radius: var(--radius);
+      text-align: center;
+    }
+
+    .task {
+      background: var(--card);
+      border: 1px solid rgba(255,255,255,.9);
+      border-radius: 19px;
+      padding: 13px;
+      box-shadow: 0 8px 22px rgba(64,78,68,.07);
+      display: grid;
+      grid-template-columns: auto 1fr auto;
+      gap: 11px;
+      align-items: center;
+    }
+
+    .task.done { opacity: .62; }
+    .task.done .task-name { text-decoration: line-through; }
+
+    .check {
+      width: 25px;
+      height: 25px;
+      border-radius: 9px;
+      border: 2px solid #b7c5ba;
+      background: white;
+      display: grid;
+      place-items: center;
+      color: white;
+      padding: 0;
+    }
+
+    .check.active {
+      background: var(--accent);
+      border-color: var(--accent);
+    }
+
+    .task-name {
+      font-weight: 750;
+      margin-bottom: 4px;
+    }
+
+    .task-meta {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      color: var(--muted);
+      font-size: 12px;
+    }
+
+    .pill {
+      padding: 3px 7px;
+      border-radius: 999px;
+      background: #eef3ef;
+    }
+
+    .pill.overdue {
+      color: var(--danger);
+      background: #f7e6e6;
+    }
+
+    .delete {
+      border: 0;
+      background: transparent;
+      color: #a3aaa5;
+      font-size: 20px;
+      padding: 4px 7px;
+    }
+
+    .primary-btn {
+      border: 0;
+      background: var(--accent);
+      color: white;
+      border-radius: 16px;
+      padding: 13px 16px;
+      font-weight: 800;
+      box-shadow: 0 10px 22px rgba(109,139,116,.25);
+    }
+
+    .wide { width: 100%; }
+
+    .quick-add {
+      display: grid;
+      grid-template-columns: 1fr auto;
+      gap: 8px;
+      margin-bottom: 14px;
+    }
+
+    .input {
+      width: 100%;
+      border: 1px solid var(--line);
+      background: rgba(255,255,255,.92);
+      border-radius: 15px;
+      padding: 13px 14px;
+      color: var(--text);
+      outline: none;
+    }
+
+    .input:focus {
+      border-color: var(--accent);
+      box-shadow: 0 0 0 3px rgba(109,139,116,.12);
+    }
+
+    .shop-item {
+      background: var(--card);
+      padding: 12px 13px;
+      border-radius: 17px;
+      box-shadow: 0 7px 20px rgba(64,78,68,.06);
+      display: grid;
+      grid-template-columns: auto 1fr auto;
+      gap: 10px;
+      align-items: center;
+    }
+
+    .shop-item.done .shop-name {
+      text-decoration: line-through;
+      opacity: .58;
+    }
+
+    .shop-name { font-weight: 700; }
+
+    .stats-card {
+      background: var(--card);
+      border-radius: var(--radius);
+      padding: 18px;
+      box-shadow: var(--shadow);
+      margin-bottom: 12px;
+    }
+
+    .stats-card h4 { margin: 0 0 14px; }
+
+    .bar-row {
+      display: grid;
+      grid-template-columns: 90px 1fr 35px;
+      gap: 10px;
+      align-items: center;
+      margin: 11px 0;
+      font-size: 13px;
+    }
+
+    .mini-bar {
+      height: 8px;
+      background: #edf0ed;
+      border-radius: 999px;
+      overflow: hidden;
+    }
+
+    .mini-bar span {
+      height: 100%;
+      display: block;
+      background: var(--accent);
+      border-radius: inherit;
+    }
+
+    .screen { display: none; }
+    .screen.active { display: block; }
+
+    .bottom-nav {
+      position: fixed;
+      left: 50%;
+      transform: translateX(-50%);
+      bottom: 12px;
+      width: min(calc(100% - 24px), 500px);
+      background: rgba(255,255,255,.92);
+      backdrop-filter: blur(16px);
+      border: 1px solid rgba(255,255,255,.9);
+      box-shadow: 0 16px 38px rgba(55,70,60,.15);
+      border-radius: 22px;
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      padding: 8px;
+      z-index: 20;
+    }
+
+    .nav-btn {
+      border: 0;
+      background: transparent;
+      padding: 8px 4px;
+      border-radius: 15px;
+      color: var(--muted);
+      font-size: 11px;
+    }
+
+    .nav-btn span {
+      display: block;
+      font-size: 20px;
+      margin-bottom: 3px;
+    }
+
+    .nav-btn.active {
+      color: var(--accent-dark);
+      background: var(--accent-soft);
+      font-weight: 800;
+    }
+
+    .modal {
+      position: fixed;
+      inset: 0;
+      background: rgba(30,42,35,.45);
+      display: none;
+      align-items: flex-end;
+      justify-content: center;
+      z-index: 50;
+      padding: 12px;
+    }
+
+    .modal.open { display: flex; }
+
+    .sheet {
+      width: min(100%, 520px);
+      max-height: 92vh;
+      overflow-y: auto;
+      background: #fbfaf7;
+      border-radius: 28px;
+      padding: 20px;
+      animation: rise .22s ease-out;
+    }
+
+    @keyframes rise {
+      from { transform: translateY(30px); opacity: .4; }
+      to { transform: translateY(0); opacity: 1; }
+    }
+
+    .sheet-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 16px;
+    }
+
+    .sheet-head h3 { margin: 0; }
+
+    .close {
+      width: 36px;
+      height: 36px;
+      border: 0;
+      border-radius: 12px;
+      background: #eceeea;
+      font-size: 21px;
+    }
+
+    .field {
+      margin-bottom: 13px;
+    }
+
+    .field label {
+      display: block;
+      font-size: 13px;
+      color: var(--muted);
+      margin: 0 0 6px 3px;
+      font-weight: 700;
+    }
+
+    .field-row {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+    }
+
+    .filters {
+      display: flex;
+      gap: 8px;
+      overflow-x: auto;
+      padding-bottom: 5px;
+      margin-bottom: 13px;
+    }
+
+    .filter {
+      white-space: nowrap;
+      border: 1px solid var(--line);
+      background: rgba(255,255,255,.82);
+      border-radius: 999px;
+      padding: 8px 12px;
+      color: var(--muted);
+    }
+
+    .filter.active {
+      background: var(--accent);
+      color: white;
+      border-color: var(--accent);
+    }
+
+    .tip {
+      background: #fff4e7;
+      border: 1px solid #f4dfc7;
+      padding: 14px;
+      border-radius: 18px;
+      color: #7a5a3b;
+      line-height: 1.45;
+      font-size: 14px;
+    }
+
+    @media (max-width: 360px) {
+      .brand h1 { font-size: 24px; }
+      .field-row { grid-template-columns: 1fr; }
+      .hero p { max-width: 100%; }
+    }
+  </style>
+</head>
+<body>
+  <main class="app">
+    <section id="homeScreen" class="screen active">
+      <div class="topbar">
+        <div class="brand">
+          <small>Домашний помощник</small>
+          <h1>Дом в порядке</h1>
+        </div>
+        <div class="date-badge" id="dateBadge"></div>
+      </div>
+
+      <div class="hero">
+        <h2 id="greeting">Добрый день!</h2>
+        <p id="heroText">Небольшие дела сегодня создают спокойствие завтра.</p>
+        <div class="progress-wrap">
+          <div class="progress-row">
+            <span>Порядок недели</span>
+            <strong id="progressText">0%</strong>
+          </div>
+          <div class="progress"><span id="progressBar"></span></div>
+        </div>
+      </div>
+
+      <div class="grid">
+        <div class="metric">
+          <div class="icon">✓</div>
+          <strong id="doneCount">0</strong>
+          <span>выполнено</span>
+        </div>
+        <div class="metric">
+          <div class="icon">⏰</div>
+          <strong id="todayCount">0</strong>
+          <span>дел на сегодня</span>
+        </div>
+      </div>
+
+      <button class="primary-btn wide" onclick="openTaskModal()">＋ Добавить домашнее дело</button>
+
+      <div class="section">
+        <div class="section-title">
+          <h3>Сегодня</h3>
+          <button class="link-btn" onclick="switchScreen('tasks')">Все дела</button>
+        </div>
+        <div id="todayList" class="list"></div>
+      </div>
+
+      <div class="section">
+        <div class="section-title"><h3>Подсказка дня</h3></div>
+        <div class="tip" id="dailyTip"></div>
+      </div>
+    </section>
+
+    <section id="tasksScreen" class="screen">
+      <div class="topbar">
+        <div class="brand">
+          <small>Планирование</small>
+          <h1>Домашние дела</h1>
+        </div>
+        <button class="primary-btn" onclick="openTaskModal()">＋</button>
+      </div>
+
+      <div class="filters" id="taskFilters"></div>
+      <div id="taskList" class="list"></div>
+    </section>
+
+    <section id="shoppingScreen" class="screen">
+      <div class="topbar">
+        <div class="brand">
+          <small>Не забыть купить</small>
+          <h1>Список покупок</h1>
+        </div>
+      </div>
+
+      <div class="quick-add">
+        <input class="input" id="shopInput" placeholder="Например: молоко" />
+        <button class="primary-btn" onclick="addShopping()">Добавить</button>
+      </div>
+
+      <div id="shoppingList" class="list"></div>
+    </section>
+
+    <section id="statsScreen" class="screen">
+      <div class="topbar">
+        <div class="brand">
+          <small>Ваш результат</small>
+          <h1>Статистика</h1>
+        </div>
+      </div>
+
+      <div class="stats-card">
+        <h4>Общий прогресс</h4>
+        <div class="grid" style="margin-bottom:0">
+          <div>
+            <strong id="statTotal" style="font-size:30px">0</strong>
+            <div style="color:var(--muted);font-size:13px">всего дел</div>
+          </div>
+          <div>
+            <strong id="statPercent" style="font-size:30px">0%</strong>
+            <div style="color:var(--muted);font-size:13px">выполнено</div>
+          </div>
+        </div>
+      </div>
+
+      <div class="stats-card">
+        <h4>По категориям</h4>
+        <div id="categoryStats"></div>
+      </div>
+
+      <div class="stats-card">
+        <h4>Домашний ритм</h4>
+        <p id="rhythmText" style="margin:0;color:var(--muted);line-height:1.55"></p>
+      </div>
+    </section>
+  </main>
+
+  <nav class="bottom-nav">
+    <button class="nav-btn active" data-screen="home" onclick="switchScreen('home')"><span>⌂</span>Главная</button>
+    <button class="nav-btn" data-screen="tasks" onclick="switchScreen('tasks')"><span>✓</span>Дела</button>
+    <button class="nav-btn" data-screen="shopping" onclick="switchScreen('shopping')"><span>🛒</span>Покупки</button>
+    <button class="nav-btn" data-screen="stats" onclick="switchScreen('stats')"><span>▥</span>Итоги</button>
+  </nav>
+
+  <div class="modal" id="taskModal" onclick="closeOnBackdrop(event)">
+    <div class="sheet">
+      <div class="sheet-head">
+        <h3>Новое дело</h3>
+        <button class="close" onclick="closeTaskModal()">×</button>
+      </div>
+
+      <div class="field">
+        <label for="taskName">Название</label>
+        <input class="input" id="taskName" placeholder="Например: полить цветы" />
+      </div>
+
+      <div class="field-row">
+        <div class="field">
+          <label for="taskCategory">Категория</label>
+          <select class="input" id="taskCategory">
+            <option>Уборка</option>
+            <option>Кухня</option>
+            <option>Покупки</option>
+            <option>Растения</option>
+            <option>Питомцы</option>
+            <option>Ремонт</option>
+            <option>Участок</option>
+            <option>Документы</option>
+            <option>Другое</option>
+          </select>
+        </div>
+
+        <div class="field">
+          <label for="taskPriority">Важность</label>
+          <select class="input" id="taskPriority">
+            <option value="Обычная">Обычная</option>
+            <option value="Важно">Важно</option>
+            <option value="Срочно">Срочно</option>
+          </select>
+        </div>
+      </div>
+
+      <div class="field-row">
+        <div class="field">
+          <label for="taskDate">Дата</label>
+          <input class="input" type="date" id="taskDate" />
+        </div>
+
+        <div class="field">
+          <label for="taskRepeat">Повтор</label>
+          <select class="input" id="taskRepeat">
+            <option value="none">Не повторять</option>
+            <option value="daily">Каждый день</option>
+            <option value="weekly">Каждую неделю</option>
+            <option value="monthly">Каждый месяц</option>
+          </select>
+        </div>
+      </div>
+
+      <div class="field">
+        <label for="taskNote">Комментарий</label>
+        <textarea class="input" id="taskNote" rows="3" placeholder="Дополнительные детали"></textarea>
+      </div>
+
+      <button class="primary-btn wide" onclick="addTask()">Сохранить дело</button>
+    </div>
+  </div>
+
+  <script>
+    const STORAGE_TASKS = 'home_order_tasks_v1';
+    const STORAGE_SHOP = 'home_order_shop_v1';
+
+    const todayISO = () => {
+      const d = new Date();
+      const offset = d.getTimezoneOffset();
+      return new Date(d.getTime() - offset * 60000).toISOString().slice(0, 10);
+    };
+
+    const defaultTasks = [
+      { id: crypto.randomUUID(), name: 'Полить цветы', category: 'Растения', priority: 'Обычная', date: todayISO(), repeat: 'weekly', note: '', done: false },
+      { id: crypto.randomUUID(), name: 'Проверить запасы продуктов', category: 'Кухня', priority: 'Важно', date: todayISO(), repeat: 'weekly', note: '', done: false },
+      { id: crypto.randomUUID(), name: 'Протереть зеркала', category: 'Уборка', priority: 'Обычная', date: todayISO(), repeat: 'monthly', note: '', done: true }
+    ];
+
+    let tasks = JSON.parse(localStorage.getItem(STORAGE_TASKS) || 'null') || defaultTasks;
+    let shopping = JSON.parse(localStorage.getItem(STORAGE_SHOP) || 'null') || [
+      { id: crypto.randomUUID(), name: 'Молоко', done: false },
+      { id: crypto.randomUUID(), name: 'Корм для питомца', done: false }
+    ];
+    let activeFilter = 'Все';
+
+    const categories = ['Все', 'Уборка', 'Кухня', 'Растения', 'Питомцы', 'Ремонт', 'Участок', 'Документы', 'Другое'];
+
+    function save() {
+      localStorage.setItem(STORAGE_TASKS, JSON.stringify(tasks));
+      localStorage.setItem(STORAGE_SHOP, JSON.stringify(shopping));
+    }
+
+    function formatDate(iso) {
+      if (!iso) return 'Без даты';
+      const d = new Date(iso + 'T00:00:00');
+      return d.toLocaleDateString('ru-RU', { day: 'numeric', month: 'short' });
+    }
+
+    function repeatLabel(repeat) {
+      return {
+        none: '',
+        daily: 'каждый день',
+        weekly: 'еженедельно',
+        monthly: 'ежемесячно'
+      }[repeat] || '';
+    }
+
+    function renderDate() {
+      const d = new Date();
+      document.getElementById('dateBadge').innerHTML =
+        `${d.toLocaleDateString('ru-RU', { day: 'numeric', month: 'short' })}<br>${d.toLocaleDateString('ru-RU', { weekday: 'short' })}`;
+      const h = d.getHours();
+      document.getElementById('greeting').textContent =
+        h < 12 ? 'Доброе утро!' : h < 18 ? 'Добрый день!' : 'Добрый вечер!';
+      document.getElementById('taskDate').value = todayISO();
+    }
+
+    function taskCard(task) {
+      const overdue = !task.done && task.date < todayISO();
+      return `
+        <div class="task ${task.done ? 'done' : ''}">
+          <button class="check ${task.done ? 'active' : ''}" onclick="toggleTask('${task.id}')">${task.done ? '✓' : ''}</button>
+          <div>
+            <div class="task-name">${escapeHtml(task.name)}</div>
+            <div class="task-meta">
+              <span class="pill">${escapeHtml(task.category)}</span>
+              <span class="pill ${overdue ? 'overdue' : ''}">${overdue ? 'Просрочено' : formatDate(task.date)}</span>
+              ${task.repeat !== 'none' ? `<span class="pill">↻ ${repeatLabel(task.repeat)}</span>` : ''}
+            </div>
+          </div>
+          <button class="delete" onclick="deleteTask('${task.id}')" title="Удалить">×</button>
+        </div>
+      `;
+    }
+
+    function renderHome() {
+      const today = todayISO();
+      const todayTasks = tasks.filter(t => t.date <= today && !t.done).sort((a,b) => a.date.localeCompare(b.date));
+      const done = tasks.filter(t => t.done).length;
+      const percent = tasks.length ? Math.round(done / tasks.length * 100) : 0;
+
+      document.getElementById('todayList').innerHTML =
+        todayTasks.length ? todayTasks.slice(0,5).map(taskCard).join('') : '<div class="empty">На сегодня всё выполнено. Можно немного отдохнуть.</div>';
+
+      document.getElementById('doneCount').textContent = done;
+      document.getElementById('todayCount').textContent = todayTasks.length;
+      document.getElementById('progressText').textContent = percent + '%';
+      document.getElementById('progressBar').style.width = percent + '%';
+
+      const tips = [
+        'Пять минут на маленькое дело часто экономят полчаса позже.',
+        'Не обязательно делать всё сразу: выберите одно самое заметное дело.',
+        'Повторяющиеся задачи освобождают голову — приложение напомнит о них само.',
+        'После каждой выполненной задачи отмечайте результат. Так прогресс становится видимым.',
+        'Список покупок лучше пополнять сразу, как только что-то заканчивается.'
+      ];
+      document.getElementById('dailyTip').textContent = tips[new Date().getDate() % tips.length];
+    }
+
+    function renderFilters() {
+      document.getElementById('taskFilters').innerHTML = categories.map(cat =>
+        `<button class="filter ${activeFilter === cat ? 'active' : ''}" onclick="setFilter('${cat}')">${cat}</button>`
+      ).join('');
+    }
+
+    function renderTasks() {
+      let filtered = activeFilter === 'Все' ? [...tasks] : tasks.filter(t => t.category === activeFilter);
+      filtered.sort((a,b) => Number(a.done) - Number(b.done) || a.date.localeCompare(b.date));
+      document.getElementById('taskList').innerHTML =
+        filtered.length ? filtered.map(taskCard).join('') : '<div class="empty">В этой категории пока нет дел.</div>';
+      renderFilters();
+    }
+
+    function renderShopping() {
+      document.getElementById('shoppingList').innerHTML =
+        shopping.length ? shopping.map(item => `
+          <div class="shop-item ${item.done ? 'done' : ''}">
+            <button class="check ${item.done ? 'active' : ''}" onclick="toggleShopping('${item.id}')">${item.done ? '✓' : ''}</button>
+            <div class="shop-name">${escapeHtml(item.name)}</div>
+            <button class="delete" onclick="deleteShopping('${item.id}')">×</button>
+          </div>
+        `).join('') : '<div class="empty">Список покупок пуст.</div>';
+    }
+
+    function renderStats() {
+      const total = tasks.length;
+      const done = tasks.filter(t => t.done).length;
+      const percent = total ? Math.round(done / total * 100) : 0;
+      document.getElementById('statTotal').textContent = total;
+      document.getElementById('statPercent').textContent = percent + '%';
+
+      const grouped = {};
+      tasks.forEach(t => {
+        grouped[t.category] = grouped[t.category] || { total: 0, done: 0 };
+        grouped[t.category].total++;
+        if (t.done) grouped[t.category].done++;
+      });
+
+      const rows = Object.entries(grouped).map(([cat, val]) => {
+        const p = val.total ? Math.round(val.done / val.total * 100) : 0;
+        return `
+          <div class="bar-row">
+            <span>${escapeHtml(cat)}</span>
+            <div class="mini-bar"><span style="width:${p}%"></span></div>
+            <strong>${p}%</strong>
+          </div>
+        `;
+      }).join('');
+
+      document.getElementById('categoryStats').innerHTML = rows || '<div class="empty">Добавьте задачи, чтобы увидеть статистику.</div>';
+
+      let rhythm = 'Начните с нескольких небольших дел и отмечайте их выполнение.';
+      if (percent >= 80) rhythm = 'Отличный ритм: большая часть домашних дел уже выполнена.';
+      else if (percent >= 50) rhythm = 'Хороший темп. Осталось закрыть несколько задач, чтобы неделя стала спокойнее.';
+      else if (total > 0) rhythm = 'План уже составлен. Выберите самое короткое дело и начните с него.';
+      document.getElementById('rhythmText').textContent = rhythm;
+    }
+
+    function renderAll() {
+      save();
+      renderHome();
+      renderTasks();
+      renderShopping();
+      renderStats();
+    }
+
+    function openTaskModal() {
+      document.getElementById('taskModal').classList.add('open');
+      setTimeout(() => document.getElementById('taskName').focus(), 100);
+    }
+
+    function closeTaskModal() {
+      document.getElementById('taskModal').classList.remove('open');
+    }
+
+    function closeOnBackdrop(event) {
+      if (event.target.id === 'taskModal') closeTaskModal();
+    }
+
+    function addTask() {
+      const name = document.getElementById('taskName').value.trim();
+      if (!name) {
+        alert('Введите название дела.');
+        return;
+      }
+
+      tasks.push({
+        id: crypto.randomUUID(),
+        name,
+        category: document.getElementById('taskCategory').value,
+        priority: document.getElementById('taskPriority').value,
+        date: document.getElementById('taskDate').value || todayISO(),
+        repeat: document.getElementById('taskRepeat').value,
+        note: document.getElementById('taskNote').value.trim(),
+        done: false
+      });
+
+      document.getElementById('taskName').value = '';
+      document.getElementById('taskNote').value = '';
+      document.getElementById('taskRepeat').value = 'none';
+      document.getElementById('taskPriority').value = 'Обычная';
+      closeTaskModal();
+      renderAll();
+    }
+
+    function nextDate(date, repeat) {
+      const d = new Date(date + 'T00:00:00');
+      if (repeat === 'daily') d.setDate(d.getDate() + 1);
+      if (repeat === 'weekly') d.setDate(d.getDate() + 7);
+      if (repeat === 'monthly') d.setMonth(d.getMonth() + 1);
+      const offset = d.getTimezoneOffset();
+      return new Date(d.getTime() - offset * 60000).toISOString().slice(0,10);
+    }
+
+    function toggleTask(id) {
+      const task = tasks.find(t => t.id === id);
+      if (!task) return;
+
+      if (!task.done && task.repeat !== 'none') {
+        tasks.push({
+          ...task,
+          id: crypto.randomUUID(),
+          date: nextDate(task.date, task.repeat),
+          done: false
+        });
+      }
+      task.done = !task.done;
+      renderAll();
+    }
+
+    function deleteTask(id) {
+      tasks = tasks.filter(t => t.id !== id);
+      renderAll();
+    }
+
+    function setFilter(cat) {
+      activeFilter = cat;
+      renderTasks();
+    }
+
+    function addShopping() {
+      const input = document.getElementById('shopInput');
+      const name = input.value.trim();
+      if (!name) return;
+      shopping.unshift({ id: crypto.randomUUID(), name, done: false });
+      input.value = '';
+      renderAll();
+    }
+
+    function toggleShopping(id) {
+      const item = shopping.find(i => i.id === id);
+      if (item) item.done = !item.done;
+      renderAll();
+    }
+
+    function deleteShopping(id) {
+      shopping = shopping.filter(i => i.id !== id);
+      renderAll();
+    }
+
+    function switchScreen(screen) {
+      document.querySelectorAll('.screen').forEach(s => s.classList.remove('active'));
+      document.getElementById(screen + 'Screen').classList.add('active');
+      document.querySelectorAll('.nav-btn').forEach(btn =>
+        btn.classList.toggle('active', btn.dataset.screen === screen)
+      );
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+
+    function escapeHtml(value) {
+      return String(value).replace(/[&<>"']/g, char => ({
+        '&': '&amp;',
+        '<': '&lt;',
+        '>': '&gt;',
+        '"': '&quot;',
+        "'": '&#039;'
+      })[char]);
+    }
+
+    document.getElementById('shopInput').addEventListener('keydown', e => {
+      if (e.key === 'Enter') addShopping();
+    });
+
+    renderDate();
+    renderAll();
+  </script>
+</body>
+</html>
